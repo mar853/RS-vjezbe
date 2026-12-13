@@ -6,6 +6,7 @@ import time
 BASE_URL = "https://fipubot.unipu.hr/rs3"
 
 
+# Zadatak 1 – Dohvat očitanja jedne kamere
 async def dohvati_ocitanje(sesija, token, kamera_id):
     async with sesija.get(
         f"{BASE_URL}/kamere/{kamera_id}/ocitanje",
@@ -16,12 +17,14 @@ async def dohvati_ocitanje(sesija, token, kamera_id):
         return await odgovor.json()
 
 
+# Zadatak 1 – Ograničavanje broja istodobnih zahtjeva
 async def dohvati_sa_semaforom(sesija, token, kamera_id, semafor):
     async with semafor:
         return await dohvati_ocitanje(sesija, token, kamera_id)
 
 
 async def main():
+    # Zadatak 0.4 – Prijava i dohvat tokena
     email = input("Studentski email: ")
     lozinka = input("Lozinka: ")
 
@@ -39,6 +42,7 @@ async def main():
 
         print("Prijava je uspjela.")
 
+        # Zadatak 0.6 – Dohvat i ispis popisa kamera
         async with sesija.get(
             f"{BASE_URL}/kamere",
             headers={"Authorization": f"Bearer {token}"},
@@ -49,6 +53,7 @@ async def main():
         for kamera in kamere:
             print(f"{kamera['kamera_id']} — {kamera['grad']} — {kamera['ulaz']}")
 
+        # Zadatak 1 – Sekvencijalni dohvat
         rezultati = []
 
         pocetak = time.perf_counter()
@@ -62,6 +67,7 @@ async def main():
         print(f"Sekvencijalno: {trajanje:.3f} s")
         print(f"Broj uspješnih očitanja: {len(rezultati)}")
 
+        # Zadatak 1 – Konkurentni dohvat, najviše 2 aktivna zahtjeva
         semafor = asyncio.Semaphore(2)
 
         pocetak = time.perf_counter()
@@ -78,6 +84,7 @@ async def main():
         print(f"Konkurentno, najviše 2 zahtjeva: {trajanje:.3f} s")
         print(f"Broj uspješnih očitanja: {len(rezultati)}")
 
+        # Zadatak 1 – Konkurentni dohvat, najviše 6 aktivnih zahtjeva
         semafor = asyncio.Semaphore(6)
 
         pocetak = time.perf_counter()
